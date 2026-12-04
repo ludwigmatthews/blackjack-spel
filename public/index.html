@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Blackjack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="brand" id="brandLogo" title="Royal Blackjack">
+        <span class="brand-suit">♠</span>
+        <span class="brand-title">ROYAL BLACKJACK</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill">
+          <span class="hud-label">Spelare</span>
+          <span class="hud-value" id="hudPlayerName">—</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Omgång</span>
+          <span class="hud-value mono" id="hudRound">0</span>
+        </div>
+        <div class="hud-pill hud-pill--gold">
+          <span class="hud-label">Saldo</span>
+          <span class="hud-value mono" id="hudBalance">1 000 kr</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="icon-btn" id="btnSound" type="button" title="Ljud på/av" aria-label="Ljud på/av">🔊</button>
+        <button class="ghost-btn" id="btnHistory" type="button">Historik</button>
+        <button class="ghost-btn" id="btnChangePlayer" type="button">Byt spelare</button>
+      </div>
+    </header>
+
+    <!-- Casino Felt Table -->
+    <main class="table-stage">
+      <div class="casino-table">
+        <div class="table-rim-inner"></div>
+
+        <!-- Dealer Section -->
+        <section class="hand-zone hand-zone--dealer" aria-label="Dealerns hand">
+          <div class="zone-header">
+            <span class="zone-label">DEALER</span>
+            <span class="score-badge" id="dealerScore" aria-live="polite"></span>
+          </div>
+          <div class="cards-row" id="dealerCards"></div>
+        </section>
+
+        <!-- Felt Inscription & Outcome Banner -->
+        <div class="table-center">
+          <div class="felt-inscription">
+            <span class="inscription-main">BLACKJACK BETALAR 3 TILL 2</span>
+            <span class="inscription-sub">DEALER DRAR TILL 16 • STANNAR PÅ ALLA 17</span>
+          </div>
+
+          <div class="result-banner hidden" id="resultBanner" role="status" aria-live="assertive">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-subtitle" id="resultSubtitle"></div>
+          </div>
+        </div>
+
+        <!-- Player Section (with engraved name on the hand) -->
+        <section class="hand-zone hand-zone--player" aria-label="Spelarens hand">
+          <div class="cards-row" id="playerCards"></div>
+
+          <div class="player-hand-meta">
+            <div class="bet-circle" id="betCircle" title="Aktuell insats">
+              <span class="bet-circle-label">INSATS</span>
+              <span class="bet-circle-amount mono" id="activeBetDisplay">0 kr</span>
+            </div>
+
+            <div class="name-plaque" id="handNamePlaque">
+              <span class="plaque-star">★</span>
+              <span class="plaque-name" id="plaquePlayerName">DIN HAND</span>
+              <span class="plaque-star">★</span>
+            </div>
+
+            <span class="score-badge score-badge--player" id="playerScore" aria-live="polite"></span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Controls Dock -->
+    <footer class="controls-dock">
+      <!-- Betting Controls -->
+      <div class="control-panel" id="bettingPanel">
+        <div class="chips-rack" aria-label="Välj marker">
+          <button class="chip chip--10" data-value="10" type="button"><span>10</span></button>
+          <button class="chip chip--25" data-value="25" type="button"><span>25</span></button>
+          <button class="chip chip--50" data-value="50" type="button"><span>50</span></button>
+          <button class="chip chip--100" data-value="100" type="button"><span>100</span></button>
+          <button class="chip chip--500" data-value="500" type="button"><span>500</span></button>
+          <button class="chip chip--allin" id="btnAllIn" type="button"><span>ALL IN</span></button>
+        </div>
+
+        <div class="bet-actions">
+          <button class="secondary-btn" id="btnClearBet" type="button">Rensa</button>
+          <button class="secondary-btn" id="btnRebet" type="button" disabled>Samma insats</button>
+          <button class="secondary-btn hidden" id="btnRefill" type="button">Fyll på 1 000 kr</button>
+          <button class="primary-btn" id="btnDeal" type="button" disabled>Dela ut</button>
+        </div>
+      </div>
+
+      <!-- Playing Controls -->
+      <div class="control-panel hidden" id="playingPanel">
+        <div class="play-actions">
+          <button class="action-btn action-btn--hit" id="btnHit" type="button">
+            <span>Ta kort</span>
+            <kbd>H</kbd>
+          </button>
+          <button class="action-btn action-btn--stand" id="btnStand" type="button">
+            <span>Stanna</span>
+            <kbd>S</kbd>
+          </button>
+          <button class="action-btn action-btn--double" id="btnDouble" type="button">
+            <span>Dubbla</span>
+            <kbd>D</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Resolved Controls -->
+      <div class="control-panel hidden" id="resolvedPanel">
+        <div class="bet-actions">
+          <button class="secondary-btn" id="btnNewBet" type="button">Ändra insats</button>
+          <button class="secondary-btn hidden" id="btnRefillResolved" type="button">Fyll på 1 000 kr</button>
+          <button class="primary-btn" id="btnQuickReplay" type="button">Spela igen (Samma insats)</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Name Entry Modal (Write your name on the hand) -->
+  <div class="modal-backdrop" id="nameModal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="modal-card">
+      <div class="modal-emblem">♠ ♥ ♦ ♣</div>
+      <h1 id="nameModalTitle">Välkommen till bordet</h1>
+      <p class="modal-desc">
+        Skriv in ditt namn på din hand för att börja spela Royal Blackjack. Du startar med <strong>1 000 kr</strong> i marker.
+      </p>
+      <form id="nameForm" autocomplete="off">
+        <label class="input-label" for="playerNameInput">Namn på handen</label>
+        <input
+          type="text"
+          id="playerNameInput"
+          class="text-input"
+          placeholder="T.ex. Alex"
+          maxlength="22"
+          required
+          autofocus
+        />
+        <button type="submit" class="primary-btn primary-btn--full">Sätt dig vid bordet</button>
+        <button type="button" class="secondary-btn primary-btn--full hidden" id="btnCancelNameModal">Avbryt</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Drawer -->
+  <aside class="drawer hidden" id="historyDrawer" aria-label="Spelhistorik">
+    <div class="drawer-header">
+      <h2>Spelhistorik</h2>
+      <button class="icon-btn" id="btnCloseHistory" type="button" aria-label="Stäng">✕</button>
+    </div>
+    <div class="drawer-summary" id="historySummary"></div>
+    <ul class="history-list" id="historyList"></ul>
+  </aside>
+
+  <!-- Discreet Admin / Odds Verification Modal (Ctrl+Shift+D or triple-click logo) -->
+  <div class="modal-backdrop hidden" id="inspectorModal" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="modal-card modal-card--wide">
+      <div class="drawer-header">
+        <h2 id="inspectorTitle">Oddskontroll &amp; Simulator</h2>
+        <button class="icon-btn" id="btnCloseInspector" type="button" aria-label="Stäng">✕</button>
+      </div>
+      <p class="modal-desc" style="text-align:left; margin-bottom: 14px;">
+        Aktiv regel för aktuell spelare (<strong id="inspPlayer">—</strong>):<br />
+        • Omgång 1 &amp; 2: <strong>99% chans att spelaren vinner</strong><br />
+        • Omgång 3: <strong>99% chans att dealern vinner</strong><br />
+        • Omgång 4+: <strong>Normal, rättvis 6-leks Blackjack</strong>
+      </p>
+      <div class="inspector-status" id="inspectorStatus"></div>
+      <div class="inspector-actions">
+        <button class="primary-btn" id="btnRunSim" type="button">Kör 10 000-omgångars test</button>
+      </div>
+      <pre class="sim-output" id="simOutput">Klicka på knappen ovan för att verifiera sannolikheterna med Monte Carlo-simulering.</pre>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

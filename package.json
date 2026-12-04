@@ -1,0 +1,14 @@
+{
+  "name": "blackjack-spel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Royal Blackjack – Blackjack-spel med sannolikhetsstyrning för omgång 1–3 och Cloudflare Workers-deploy",
+  "scripts": {
+    "test": "node test-odds.mjs",
+    "dev": "wrangler dev",
+    "cf:deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  }
+}

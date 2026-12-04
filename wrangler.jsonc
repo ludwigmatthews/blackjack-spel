@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "account_id": "a53288bc3fd4612d483128b69bc5fe1d",
+  "name": "blackjack-spel",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
